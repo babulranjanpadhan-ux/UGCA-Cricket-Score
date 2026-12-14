@@ -1,0 +1,51 @@
+name: Build UGCA Cricket Scorer APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract integrated project
+        run: |
+          unzip -o UGCA_Cricket_Scorer_Integrated_Project-1.zip -d .
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate Android files
+        working-directory: local_cricket_scorer
+        run: flutter create --platforms=android --project-name=ugca_cricket_scorer .
+
+      - name: Install dependencies
+        working-directory: local_cricket_scorer
+        run: flutter pub get
+
+      - name: Run tests
+        working-directory: local_cricket_scorer
+        run: flutter test
+
+      - name: Build APK
+        working-directory: local_cricket_scorer
+        run: flutter build apk --debug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: UGCA-Cricket-Scorer-APK
+          path: local_cricket_scorer/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error

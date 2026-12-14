@@ -17,19 +17,30 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract integrated project
+      - name: Find and extract project ZIP
         run: |
-          unzip -o UGCA_Cricket_Scorer_Integrated_Project-1.zip -d .
+          ZIP_FILE=$(find . -maxdepth 1 -type f -iname "*.zip" -print -quit)
+
+          if [ -z "$ZIP_FILE" ]; then
+            echo "ERROR: Project ZIP not found"
+            ls -la
+            exit 1
+          fi
+
+          echo "Found project: $ZIP_FILE"
+          unzip -o "$ZIP_FILE" -d .
+
+          test -f local_cricket_scorer/pubspec.yaml
+          test -f ugca_engine/pubspec.yaml
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-          cache: true
 
-      - name: Generate Android files
+      - name: Generate Android project
         working-directory: local_cricket_scorer
-        run: flutter create --platforms=android --project-name=ugca_cricket_scorer .
+        run: flutter create --platforms=android .
 
       - name: Install dependencies
         working-directory: local_cricket_scorer
@@ -48,4 +59,3 @@ jobs:
         with:
           name: UGCA-Cricket-Scorer-APK
           path: local_cricket_scorer/build/app/outputs/flutter-apk/app-debug.apk
-          if-no-files-found: error

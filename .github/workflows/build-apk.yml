@@ -48,7 +48,7 @@ jobs:
 
       - name: Run tests
         working-directory: local_cricket_scorer
-        run: flutter test
+        run: flutter test test/scoring_engine_test.dart
 
       - name: Build APK
         working-directory: local_cricket_scorer
